@@ -151,6 +151,9 @@ class Score:
     スコアに関するクラス
     """
     def __init__(self):
+        """
+        フォント，文字色，スコアの初期値を設定し，文字列Surfaceを生成する
+        """
         self.fonto = pg.font.Font(None, 50)
         self.color = (0, 0, 255)
         self.score = 0
