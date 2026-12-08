@@ -161,6 +161,34 @@ class Score:
         self.rct = self.img.get_rect(center=self.rct.center)
         screen.blit(self.img, self.rct)
 
+class Explosion:
+    """
+    爆発に関するクラス
+    """
+    def __init__(self, xy: tuple[int, int]):
+        """
+        爆発画像Surfaceを生成する
+        引数 xy：爆発の中心座標
+        """
+        img0 = pg.image.load("fig/explosion.gif")
+        img1 = pg.transform.flip(img0, True, False)   # 左右反転
+        img2 = pg.transform.flip(img0, False, True)   # 上下反転
+        self.imgs = [img0, img1, img2]
+        self.img = self.imgs[0]
+        self.rct = self.img.get_rect()
+        self.rct.center = xy
+        self.life = 20
+
+    def update(self, screen: pg.Surface):
+        """
+        爆発を演出する
+        引数 screen：画面Surface
+        """
+        self.life -= 1
+        if self.life > 0:
+            self.img = self.imgs[self.life % len(self.imgs)]
+            screen.blit(self.img, self.rct)
+
 def main():
     pg.display.set_caption("たたかえ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))    
@@ -168,6 +196,7 @@ def main():
     bird = Bird((300, 200))
     bombs = [Bomb((255, 0, 0), 10) for _ in range(NUM_OF_BOMBS)]
     beams = []  # ゲーム初期化時にはビームは存在しない
+    explosions = []
     score = Score()
     clock = pg.time.Clock()
     tmr = 0
@@ -194,6 +223,7 @@ def main():
             for j, beam in enumerate(beams):
                 if beam is not None and beam.rct.colliderect(bomb.rct):
                     beams[j] = None
+                    explosions.append(Explosion(bomb.rct.center))
                     bombs[i] = None
                     score.score += 1  # スコアを1増やす
                     bird.change_img(9, screen)
@@ -208,6 +238,9 @@ def main():
         bombs = [bomb for bomb in bombs if bomb is not None]
         for bomb in bombs:
             bomb.update(screen)
+        explosions = [explosion for explosion in explosions if explosion.life > 0]
+        for explosion in explosions:
+            explosion.update(screen) 
         score.update(screen)
         pg.display.update()
         tmr += 1
